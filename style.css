@@ -127,6 +127,7 @@ h1 {
 }
 
 .score-row,
+.score-group,
 .controls {
   display: flex;
   align-items: center;
@@ -140,9 +141,17 @@ h1 {
   margin: 0;
 }
 
-.score-row p:first-child {
+.score-group {
+  justify-content: flex-start;
+}
+
+.score-group p {
   font-size: 1.2rem;
   font-weight: 800;
+}
+
+.score-group p:last-child {
+  color: var(--muted-text);
 }
 
 #game {
@@ -329,6 +338,7 @@ button:focus-visible {
   }
 
   .score-row,
+  .score-group,
   .controls {
     align-items: stretch;
     flex-direction: column;

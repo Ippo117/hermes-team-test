@@ -1,6 +1,7 @@
 const canvas = document.getElementById('game');
 const context = canvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const bestScoreElement = document.getElementById('best-score');
 const statusElement = document.getElementById('status');
 const restartButton = document.getElementById('restart');
 const themeToggle = document.getElementById('theme-toggle');
@@ -8,6 +9,7 @@ const themeToggleText = themeToggle.querySelector('.toggle-text');
 const directionButtons = document.querySelectorAll('[data-direction]');
 
 const themeStorageKey = 'snake-theme';
+const highScoreStorageKey = 'snakeHighScore';
 const darkTheme = 'dark';
 const lightTheme = 'light';
 
@@ -36,10 +38,50 @@ let food;
 let direction;
 let nextDirection;
 let score;
+let bestScore;
 let gameLoop;
 let gameOver;
 let started;
 let activeTheme;
+
+function getSavedHighScore() {
+  try {
+    const savedHighScore = window.localStorage.getItem(highScoreStorageKey);
+
+    if (!/^\d+$/.test(savedHighScore || '')) {
+      return 0;
+    }
+
+    const parsedHighScore = Number.parseInt(savedHighScore, 10);
+    return Number.isFinite(parsedHighScore) ? parsedHighScore : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function saveHighScore(value) {
+  try {
+    window.localStorage.setItem(highScoreStorageKey, String(value));
+  } catch (error) {
+    // Ignore storage failures so the game remains playable in private or restricted contexts.
+  }
+}
+
+function updateScoreDisplays() {
+  scoreElement.textContent = score;
+  bestScoreElement.textContent = bestScore;
+}
+
+function updateBestScore() {
+  if (score <= bestScore) {
+    return false;
+  }
+
+  bestScore = score;
+  saveHighScore(bestScore);
+  updateScoreDisplays();
+  return true;
+}
 
 function getSavedTheme() {
   try {
@@ -99,6 +141,7 @@ function toggleTheme() {
 }
 
 function resetGame() {
+  bestScore = Math.max(bestScore || 0, getSavedHighScore());
   snake = [
     { x: 10, y: 10 },
     { x: 9, y: 10 },
@@ -109,7 +152,7 @@ function resetGame() {
   score = 0;
   gameOver = false;
   started = false;
-  scoreElement.textContent = score;
+  updateScoreDisplays();
   statusElement.textContent = 'Press an arrow key or WASD to start.';
   placeFood();
   draw();
@@ -147,7 +190,8 @@ function tick() {
 
   if (nextHead.x === food.x && nextHead.y === food.y) {
     score += 1;
-    scoreElement.textContent = score;
+    updateScoreDisplays();
+    updateBestScore();
     placeFood();
   } else {
     snake.pop();
@@ -159,6 +203,7 @@ function tick() {
 function endGame() {
   gameOver = true;
   stopLoop();
+  updateBestScore();
   statusElement.textContent = `Game over! Final score: ${score}. Press Restart to play again.`;
   draw();
 }
