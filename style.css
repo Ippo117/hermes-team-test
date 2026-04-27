@@ -1,8 +1,54 @@
 :root {
   color-scheme: dark;
+  --page-bg: #0d1117;
+  --page-gradient: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+  --accent-glow: rgba(46, 160, 67, 0.22);
+  --text: #f0f6fc;
+  --muted-text: #8b949e;
+  --card-bg: rgba(13, 17, 23, 0.82);
+  --card-border: rgba(240, 246, 252, 0.12);
+  --shadow: rgba(0, 0, 0, 0.32);
+  --primary: #2ea043;
+  --primary-hover: #3fb950;
+  --secondary: #1f6feb;
+  --secondary-hover: #388bfd;
+  --button-text: #ffffff;
+  --canvas-border: #30363d;
+  --board-bg: #010409;
+  --grid-line: rgba(48, 54, 61, 0.55);
+  --snake-head: #58a6ff;
+  --snake-body: #1f6feb;
+  --food: #3fb950;
+  --game-over-overlay: rgba(1, 4, 9, 0.72);
+  --game-over-text: #f0f6fc;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #0d1117;
-  color: #f0f6fc;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #f7fafc;
+  --page-gradient: linear-gradient(135deg, #f7fbff 0%, #e9f1ff 100%);
+  --accent-glow: rgba(46, 160, 67, 0.18);
+  --text: #152033;
+  --muted-text: #5d6b82;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(21, 32, 51, 0.12);
+  --shadow: rgba(42, 55, 78, 0.18);
+  --primary: #16883a;
+  --primary-hover: #0f6f2f;
+  --secondary: #2563eb;
+  --secondary-hover: #1d4ed8;
+  --button-text: #ffffff;
+  --canvas-border: #bfd0e4;
+  --board-bg: #f8fbff;
+  --grid-line: rgba(93, 107, 130, 0.22);
+  --snake-head: #0f766e;
+  --snake-body: #14b8a6;
+  --food: #f97316;
+  --game-over-overlay: rgba(248, 251, 255, 0.78);
+  --game-over-text: #152033;
 }
 
 * {
@@ -16,8 +62,9 @@ body {
   place-items: center;
   padding: clamp(12px, 4vw, 24px);
   background:
-    radial-gradient(circle at top left, rgba(46, 160, 67, 0.22), transparent 34rem),
-    linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    radial-gradient(circle at top left, var(--accent-glow), transparent 34rem),
+    var(--page-gradient);
+  color: var(--text);
 }
 
 .game-shell {
@@ -28,10 +75,11 @@ body {
 
 .hero,
 .game-card {
-  border: 1px solid rgba(240, 246, 252, 0.12);
+  border: 1px solid var(--card-border);
   border-radius: 20px;
-  background: rgba(13, 17, 23, 0.82);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+  background: var(--card-bg);
+  box-shadow: 0 24px 70px var(--shadow);
+  backdrop-filter: blur(14px);
 }
 
 .hero {
@@ -39,19 +87,28 @@ body {
   text-align: center;
 }
 
+.hero-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
 .eyebrow,
 .credit,
 .controls p,
 #status {
-  color: #8b949e;
+  color: var(--muted-text);
 }
 
 .eyebrow {
-  margin: 0 0 8px;
+  margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-size: 0.78rem;
   font-weight: 700;
+  text-align: left;
 }
 
 h1 {
@@ -93,9 +150,9 @@ h1 {
   width: min(100%, 400px, calc(100vw - 48px));
   height: auto;
   margin: 18px auto;
-  border: 3px solid #30363d;
+  border: 3px solid var(--canvas-border);
   border-radius: 14px;
-  background: #010409;
+  background: var(--board-bg);
   image-rendering: pixelated;
 }
 
@@ -103,11 +160,78 @@ button {
   border: 0;
   border-radius: 999px;
   padding: 12px 20px;
-  background: #2ea043;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--button-text);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: var(--primary-hover);
+}
+
+button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--secondary) 55%, white);
+  outline-offset: 3px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 10px 6px 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="light"] .theme-toggle {
+  background: rgba(21, 32, 51, 0.06);
+}
+
+:root[data-theme="light"] .theme-toggle:hover,
+:root[data-theme="light"] .theme-toggle:focus-visible {
+  background: rgba(21, 32, 51, 0.1);
+}
+
+.toggle-track {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--secondary);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease;
+}
+
+:root[data-theme="light"] .toggle-thumb {
+  transform: translateX(18px);
+}
+
+.toggle-text {
+  min-width: 38px;
+  font-size: 0.88rem;
 }
 
 .touch-controls {
@@ -127,13 +251,13 @@ button {
 .direction-button {
   min-height: 56px;
   padding: 12px;
-  background: #1f6feb;
+  background: var(--secondary);
   touch-action: none;
 }
 
 .direction-button:hover,
 .direction-button:focus-visible {
-  background: #388bfd;
+  background: var(--secondary-hover);
 }
 
 .direction-button.up {
@@ -152,11 +276,6 @@ button {
   grid-area: right;
 }
 
-button:hover,
-button:focus-visible {
-  background: #3fb950;
-}
-
 @media (max-width: 520px) {
   body {
     align-items: start;
@@ -169,6 +288,25 @@ button:focus-visible {
 
   .hero {
     padding: 18px 14px;
+  }
+
+  .hero-topline {
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+  }
+
+  .theme-toggle {
+    min-height: 44px;
+    padding-right: 8px;
+  }
+
+  .toggle-text {
+    font-size: 0.8rem;
+    min-width: 34px;
   }
 
   .game-card {
@@ -196,7 +334,18 @@ button:focus-visible {
     flex-direction: column;
   }
 
-  button {
+  .controls button {
     width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-topline {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .eyebrow {
+    text-align: center;
   }
 }

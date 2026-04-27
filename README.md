@@ -14,7 +14,9 @@ Controls:
 
 - Arrow keys
 - WASD
+- On-screen direction buttons for touch devices
 - Restart button to reset after game over or during play
+- Light/dark theme toggle; the selected theme is saved in the browser
 
 ## Project structure
 
