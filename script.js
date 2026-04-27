@@ -1,0 +1,193 @@
+const canvas = document.getElementById('game');
+const context = canvas.getContext('2d');
+const scoreElement = document.getElementById('score');
+const statusElement = document.getElementById('status');
+const restartButton = document.getElementById('restart');
+
+const cellSize = 20;
+const tileCount = canvas.width / cellSize;
+const tickMs = 120;
+
+let snake;
+let food;
+let direction;
+let nextDirection;
+let score;
+let gameLoop;
+let gameOver;
+let started;
+
+function resetGame() {
+  snake = [
+    { x: 10, y: 10 },
+    { x: 9, y: 10 },
+    { x: 8, y: 10 },
+  ];
+  direction = { x: 1, y: 0 };
+  nextDirection = { x: 1, y: 0 };
+  score = 0;
+  gameOver = false;
+  started = false;
+  scoreElement.textContent = score;
+  statusElement.textContent = 'Press an arrow key or WASD to start.';
+  placeFood();
+  draw();
+  stopLoop();
+}
+
+function startGame() {
+  if (started || gameOver) {
+    return;
+  }
+
+  started = true;
+  statusElement.textContent = 'Eat the green food. Avoid walls and yourself.';
+  gameLoop = window.setInterval(tick, tickMs);
+}
+
+function stopLoop() {
+  if (gameLoop) {
+    window.clearInterval(gameLoop);
+    gameLoop = null;
+  }
+}
+
+function tick() {
+  direction = nextDirection;
+  const head = snake[0];
+  const nextHead = { x: head.x + direction.x, y: head.y + direction.y };
+
+  if (hitWall(nextHead) || hitSnake(nextHead)) {
+    endGame();
+    return;
+  }
+
+  snake.unshift(nextHead);
+
+  if (nextHead.x === food.x && nextHead.y === food.y) {
+    score += 1;
+    scoreElement.textContent = score;
+    placeFood();
+  } else {
+    snake.pop();
+  }
+
+  draw();
+}
+
+function endGame() {
+  gameOver = true;
+  stopLoop();
+  statusElement.textContent = `Game over! Final score: ${score}. Press Restart to play again.`;
+  draw();
+}
+
+function hitWall(position) {
+  return position.x < 0 || position.x >= tileCount || position.y < 0 || position.y >= tileCount;
+}
+
+function hitSnake(position) {
+  return snake.some(segment => segment.x === position.x && segment.y === position.y);
+}
+
+function placeFood() {
+  do {
+    food = {
+      x: Math.floor(Math.random() * tileCount),
+      y: Math.floor(Math.random() * tileCount),
+    };
+  } while (snake.some(segment => segment.x === food.x && segment.y === food.y));
+}
+
+function draw() {
+  context.fillStyle = '#010409';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawGrid();
+  drawFood();
+  drawSnake();
+
+  if (gameOver) {
+    context.fillStyle = 'rgba(1, 4, 9, 0.72)';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#f0f6fc';
+    context.font = '700 34px system-ui, sans-serif';
+    context.textAlign = 'center';
+    context.fillText('Game Over', canvas.width / 2, canvas.height / 2);
+  }
+}
+
+function drawGrid() {
+  context.strokeStyle = 'rgba(48, 54, 61, 0.55)';
+  context.lineWidth = 1;
+
+  for (let position = 0; position <= canvas.width; position += cellSize) {
+    context.beginPath();
+    context.moveTo(position, 0);
+    context.lineTo(position, canvas.height);
+    context.stroke();
+
+    context.beginPath();
+    context.moveTo(0, position);
+    context.lineTo(canvas.width, position);
+    context.stroke();
+  }
+}
+
+function drawSnake() {
+  snake.forEach((segment, index) => {
+    context.fillStyle = index === 0 ? '#58a6ff' : '#1f6feb';
+    context.fillRect(segment.x * cellSize + 1, segment.y * cellSize + 1, cellSize - 2, cellSize - 2);
+  });
+}
+
+function drawFood() {
+  context.fillStyle = '#3fb950';
+  context.beginPath();
+  context.arc(
+    food.x * cellSize + cellSize / 2,
+    food.y * cellSize + cellSize / 2,
+    cellSize / 2 - 2,
+    0,
+    Math.PI * 2
+  );
+  context.fill();
+}
+
+function setDirection(newDirection) {
+  const reversing = newDirection.x + direction.x === 0 && newDirection.y + direction.y === 0;
+
+  if (!reversing) {
+    nextDirection = newDirection;
+  }
+
+  startGame();
+}
+
+function handleKeyDown(event) {
+  const controls = {
+    ArrowUp: { x: 0, y: -1 },
+    KeyW: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 },
+    KeyS: { x: 0, y: 1 },
+    ArrowLeft: { x: -1, y: 0 },
+    KeyA: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 },
+    KeyD: { x: 1, y: 0 },
+  };
+
+  const newDirection = controls[event.code];
+  if (!newDirection) {
+    return;
+  }
+
+  event.preventDefault();
+  if (!gameOver) {
+    setDirection(newDirection);
+  }
+}
+
+document.addEventListener('keydown', handleKeyDown);
+restartButton.addEventListener('click', resetGame);
+
+resetGame();

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hermes Team Test — Snake Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Hermes Team Test</p>
+      <h1 id="page-title">Snake Game</h1>
+      <p class="credit">Built by Hugo, Camille, and Juliane</p>
+    </section>
+
+    <section class="game-card" aria-label="Playable Snake game">
+      <div class="score-row">
+        <p>Score: <span id="score">0</span></p>
+        <p id="status" aria-live="polite">Press an arrow key or WASD to start.</p>
+      </div>
+
+      <canvas id="game" width="400" height="400" aria-label="Snake game board"></canvas>
+
+      <div class="controls">
+        <button id="restart" type="button">Restart</button>
+        <p>Controls: Arrow keys or WASD</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
