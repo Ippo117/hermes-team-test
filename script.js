@@ -3,10 +3,27 @@ const context = canvas.getContext('2d');
 const scoreElement = document.getElementById('score');
 const statusElement = document.getElementById('status');
 const restartButton = document.getElementById('restart');
+const directionButtons = document.querySelectorAll('[data-direction]');
 
 const cellSize = 20;
 const tileCount = canvas.width / cellSize;
 const tickMs = 120;
+const directions = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+const keyDirections = {
+  ArrowUp: directions.up,
+  KeyW: directions.up,
+  ArrowDown: directions.down,
+  KeyS: directions.down,
+  ArrowLeft: directions.left,
+  KeyA: directions.left,
+  ArrowRight: directions.right,
+  KeyD: directions.right,
+};
 
 let snake;
 let food;
@@ -165,18 +182,7 @@ function setDirection(newDirection) {
 }
 
 function handleKeyDown(event) {
-  const controls = {
-    ArrowUp: { x: 0, y: -1 },
-    KeyW: { x: 0, y: -1 },
-    ArrowDown: { x: 0, y: 1 },
-    KeyS: { x: 0, y: 1 },
-    ArrowLeft: { x: -1, y: 0 },
-    KeyA: { x: -1, y: 0 },
-    ArrowRight: { x: 1, y: 0 },
-    KeyD: { x: 1, y: 0 },
-  };
-
-  const newDirection = controls[event.code];
+  const newDirection = keyDirections[event.code];
   if (!newDirection) {
     return;
   }
@@ -187,7 +193,21 @@ function handleKeyDown(event) {
   }
 }
 
+function handleDirectionButton(event) {
+  event.preventDefault();
+
+  const directionName = event.currentTarget.dataset.direction;
+  const newDirection = directions[directionName];
+
+  if (newDirection && !gameOver) {
+    setDirection(newDirection);
+  }
+}
+
 document.addEventListener('keydown', handleKeyDown);
 restartButton.addEventListener('click', resetGame);
+directionButtons.forEach(button => {
+  button.addEventListener('pointerdown', handleDirectionButton);
+});
 
 resetGame();

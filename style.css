@@ -14,7 +14,7 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: clamp(12px, 4vw, 24px);
   background:
     radial-gradient(circle at top left, rgba(46, 160, 67, 0.22), transparent 34rem),
     linear-gradient(135deg, #0d1117 0%, #161b22 100%);
@@ -90,7 +90,7 @@ h1 {
 
 #game {
   display: block;
-  width: min(100%, 400px);
+  width: min(100%, 400px, calc(100vw - 48px));
   height: auto;
   margin: 18px auto;
   border: 3px solid #30363d;
@@ -110,6 +110,48 @@ button {
   cursor: pointer;
 }
 
+.touch-controls {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: repeat(3, minmax(64px, 88px));
+  gap: 10px;
+  justify-content: center;
+  margin: 16px auto 18px;
+  touch-action: none;
+  user-select: none;
+}
+
+.direction-button {
+  min-height: 56px;
+  padding: 12px;
+  background: #1f6feb;
+  touch-action: none;
+}
+
+.direction-button:hover,
+.direction-button:focus-visible {
+  background: #388bfd;
+}
+
+.direction-button.up {
+  grid-area: up;
+}
+
+.direction-button.down {
+  grid-area: down;
+}
+
+.direction-button.left {
+  grid-area: left;
+}
+
+.direction-button.right {
+  grid-area: right;
+}
+
 button:hover,
 button:focus-visible {
   background: #3fb950;
@@ -117,7 +159,35 @@ button:focus-visible {
 
 @media (max-width: 520px) {
   body {
-    padding: 14px;
+    align-items: start;
+    padding: 10px;
+  }
+
+  .game-shell {
+    gap: 12px;
+  }
+
+  .hero {
+    padding: 18px 14px;
+  }
+
+  .game-card {
+    padding: 12px;
+  }
+
+  #game {
+    width: min(100%, calc(100vw - 30px));
+    margin: 14px auto;
+  }
+
+  .touch-controls {
+    grid-template-columns: repeat(3, minmax(56px, 1fr));
+    max-width: 280px;
+    width: 100%;
+  }
+
+  .direction-button {
+    min-height: 54px;
   }
 
   .score-row,
