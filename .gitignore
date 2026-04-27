@@ -1,0 +1,8 @@
+
+# Windows metadata
+*:Zone.Identifier
+
+# Environment / secrets
+.env
+*.pem
+*.key
