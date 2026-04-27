@@ -22,9 +22,16 @@
 
       <canvas id="game" width="400" height="400" aria-label="Snake game board"></canvas>
 
+      <div class="touch-controls" aria-label="On-screen direction controls">
+        <button class="direction-button up" type="button" data-direction="up" aria-label="Move up">Up</button>
+        <button class="direction-button left" type="button" data-direction="left" aria-label="Move left">Left</button>
+        <button class="direction-button right" type="button" data-direction="right" aria-label="Move right">Right</button>
+        <button class="direction-button down" type="button" data-direction="down" aria-label="Move down">Down</button>
+      </div>
+
       <div class="controls">
         <button id="restart" type="button">Restart</button>
-        <p>Controls: Arrow keys or WASD</p>
+        <p>Controls: Arrow keys, WASD, or on-screen buttons</p>
       </div>
     </section>
   </main>
