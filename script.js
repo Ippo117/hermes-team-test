@@ -8,8 +8,10 @@ const themeToggleText = themeToggle.querySelector('.toggle-text');
 const directionButtons = document.querySelectorAll('[data-direction]');
 
 const themeStorageKey = 'snake-theme';
+const themeTransitionClass = 'theme-transition';
 const darkTheme = 'dark';
 const lightTheme = 'light';
+const themeTransitionMs = 620;
 
 const cellSize = 20;
 const tileCount = canvas.width / cellSize;
@@ -40,6 +42,7 @@ let gameLoop;
 let gameOver;
 let started;
 let activeTheme;
+let themeTransitionTimer;
 
 function getSavedTheme() {
   try {
@@ -87,6 +90,7 @@ function applyTheme(theme, persist = true) {
 
   if (persist) {
     saveTheme(activeTheme);
+    playThemeTransition();
   }
 
   if (snake && food) {
@@ -96,6 +100,17 @@ function applyTheme(theme, persist = true) {
 
 function toggleTheme() {
   applyTheme(activeTheme === lightTheme ? darkTheme : lightTheme);
+}
+
+function playThemeTransition() {
+  window.clearTimeout(themeTransitionTimer);
+  document.documentElement.classList.remove(themeTransitionClass);
+  void document.documentElement.offsetWidth;
+  document.documentElement.classList.add(themeTransitionClass);
+
+  themeTransitionTimer = window.setTimeout(() => {
+    document.documentElement.classList.remove(themeTransitionClass);
+  }, themeTransitionMs);
 }
 
 function resetGame() {
